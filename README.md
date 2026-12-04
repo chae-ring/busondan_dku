@@ -1,195 +1,115 @@
-
 <div align="center">
 
-# 🚌 버스온단 (BusOnDan)
+<img src="./FE/web/public/icons/busondan.svg" width="220" alt="버스온단">
 
-### 캠퍼스의 이동을 더 편리하게, 더 정확하게
+# 버스온단 (BusOnDan)
 
-**"우리 학교 버스, 언제 오는지 한눈에!"**
+**우리 학교 버스, 언제 오는지 한눈에**
 
-교내 셔틀버스부터 시내버스, 지하철까지  
-캠퍼스 이동에 필요한 교통 정보를 하나의 서비스에서 제공합니다.
+단국대학교 죽전캠퍼스의 셔틀버스, 시내버스, 수인분당선 도착 정보를 한 화면에서 보여 주는 서비스예요.
 
-<br/>
+[웹](https://github.com/chae-ring/busondan_dku/tree/main/FE/web) &nbsp;·&nbsp; [앱](https://github.com/chae-ring/busondan_dku/tree/main/FE/app) &nbsp;·&nbsp; [API 서버](https://github.com/chae-ring/busondan_dku/tree/main/BE) &nbsp;·&nbsp; [데이터 가공](https://github.com/chae-ring/busondan_dku/tree/main/utils)
 
-![Service](https://img.shields.io/badge/Service-BusOnDan-2874F0?style=flat-square)
-![Platform](https://img.shields.io/badge/Platform-Mobile_%26_Web-4285F4?style=flat-square)
-![Realtime](https://img.shields.io/badge/Realtime-Transit_Info-03C75A?style=flat-square)
+<br>
+
+<img src="./assets/app.webp" width="100%" alt="버스온단 화면 세 장. 파란 시작 화면, 상행과 하행 정류장별로 셔틀버스와 24번 · 720-3번 버스의 남은 시간이 보이는 버스 화면, 죽전역 수인분당선 오리 방면과 보정 방면 도착 시간이 보이는 지하철 화면">
+
+<br>
+
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![React Native](https://img.shields.io/badge/React%20Native-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![Cloudflare](https://img.shields.io/badge/Cloudflare%20R2-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)
 
 </div>
 
-<br/>
+<br>
 
----
+## 왜 만들었나요
 
-## 💙 About 버스온단
+캠퍼스에서 집에 가려면 셔틀버스는 학교 공지에서, 시내버스는 지도 앱에서, 지하철은 또 다른 앱에서 확인해야 했어요. 게다가 셔틀버스나 아직 차고지에서 출발하지 않은 버스는 어느 앱에서도 언제 오는지 알 수 없었어요.
 
-**기다림은 줄이고, 캠퍼스의 이동은 더 편리하게.**
+| 불편한 점 | 버스온단의 방법 |
+| --- | --- |
+| 교통수단마다 다른 앱을 열어야 함 | 셔틀버스, 시내버스 10개 노선, 수인분당선을 한 화면에 모았어요 |
+| 출발 전인 버스는 도착 정보가 없음 | 쌓아 둔 실제 도착 기록으로 요일별 예상 시간을 계산해 보여 줘요 |
+| 실시간인지 시간표인지 알 수 없음 | 모든 도착 시간에 실시간 또는 시간표 기준 표시를 붙였어요 |
 
-대학 캠퍼스에서는 셔틀버스와 시내버스, 지하철 등 다양한 교통수단을 이용하지만, 각각의 운행 정보를 확인하기 위해 여러 서비스를 찾아봐야 하는 불편함이 있습니다.
+<br>
 
-버스온단(BusOnDan)은 이러한 불편을 해결하기 위해 개발한 **캠퍼스 맞춤형 통합 대중교통 정보 서비스**입니다.
+## 정류장마다 버스 도착 정보
 
-교내 셔틀버스와 주변 시내버스의 도착 정보를 한눈에 확인하고, 지하철 운행 정보까지 함께 제공하여 보다 편리한 이동을 지원합니다.
-
-정류장과 이동 방향에 따른 도착 예정 시간, 실시간 정보와 시간표 기반 정보를 구분하여 사용자가 필요한 교통 정보를 빠르게 확인할 수 있도록 구성했습니다.
-
-<br/>
-
-## 📱 Service Preview
+상행(캠퍼스 방면)과 하행(죽전역 방면) 정류장 여섯 곳을 탭으로 오가며 곧 올 버스를 순서대로 볼 수 있어요. 노선을 누르면 그 정류장에 요일별로 몇 시쯤 버스가 오는지 예상 시간표가 나와요.
 
 <div align="center">
-
-### 캠퍼스 이동을 위한 모든 교통 정보를 한곳에
-
-<br/>
-
-<table>
-  <tr>
-    <td align="center"><b>시작 화면</b></td>
-    <td align="center"><b>버스 도착 정보</b></td>
-    <td align="center"><b>지하철 운행 정보</b></td>
-  </tr>
-  <tr>
-    <td><img src="./assets/splash.png" width="220"/></td>
-    <td><img src="./assets/bus-main.png" width="220"/></td>
-    <td><img src="./assets/subway-main.png" width="220"/></td>
-  </tr>
-  <tr>
-    <td align="center">서비스 시작</td>
-    <td align="center">셔틀 및 시내버스 조회</td>
-    <td align="center">방향별 지하철 도착 정보</td>
-  </tr>
-</table>
-
-<br/>
-
-<table>
-  <tr>
-    <td align="center"><b>버스 운행시간표</b></td>
-    <td align="center"><b>지하철 운행시간표</b></td>
-  </tr>
-  <tr>
-    <td><img src="./assets/bus-timetable.png" width="240"/></td>
-    <td><img src="./assets/subway-timetable.png" width="240"/></td>
-  </tr>
-  <tr>
-    <td align="center">요일별 버스 운행시간 확인</td>
-    <td align="center">요일 및 방향별 지하철 시간표</td>
-  </tr>
-</table>
-
+<img src="./assets/bus.webp" width="420" alt="버스 화면에서 치과병원 정류장 탭을 누르자 셔틀버스와 1101번 도착 시간이 나오고, 예상시간표를 펼치면 8100번과 7007-1번이 시간표 기준으로 추가된다. 1101번을 누르면 치과병원 정류장의 요일별 예상 시간표가 열리고 토요일 탭으로 바뀐다">
 </div>
 
-<br/>
+## 죽전역 수인분당선
 
-## ✨ Key Features
-
-| 기능 | 설명 |
-|:---|:---|
-| 🚌 **셔틀버스 정보 제공** | 교내 셔틀버스의 정류장별 운행 정보를 확인합니다. |
-| 🚏 **실시간 버스 도착 정보** | 캠퍼스 주변 시내버스의 도착 예정 시간을 조회합니다. |
-| 🚇 **지하철 운행 정보** | 캠퍼스 인근 지하철역의 방향별 운행 정보를 제공합니다. |
-| 📅 **요일별 운행시간표** | 요일과 운행 방향에 따라 버스 및 지하철 시간표를 확인합니다. |
-| 🔄 **교통 정보 갱신** | 최신 도착 정보를 주기적으로 확인할 수 있도록 지원합니다. |
-| 📱 **통합 교통 정보 UI** | 여러 교통수단의 정보를 모바일 환경에서 직관적으로 제공합니다. |
-
-<br/>
-
-## 🛠 Tech Stack
+죽전역에 오는 열차를 오리 방면과 보정 방면으로 나눠 보여 줘요. 방면을 누르면 요일별 시간표가 열리고, 지금 시각에 가장 가까운 열차로 바로 이동해요.
 
 <div align="center">
-
-### Frontend
-
-<img src="https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=black"/>
-<img src="https://img.shields.io/badge/React_Native-61DAFB?style=flat-square&logo=react&logoColor=black"/>
-<img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black"/>
-<img src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white"/>
-<img src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white"/>
-
-### Backend
-
-<img src="https://img.shields.io/badge/Java_21-007396?style=flat-square&logo=openjdk&logoColor=white"/>
-<img src="https://img.shields.io/badge/Spring_Boot-6DB33F?style=flat-square&logo=springboot&logoColor=white"/>
-<img src="https://img.shields.io/badge/Spring_Data_JPA-6DB33F?style=flat-square&logo=spring&logoColor=white"/>
-<img src="https://img.shields.io/badge/Spring_JDBC-6DB33F?style=flat-square&logo=spring&logoColor=white"/>
-<img src="https://img.shields.io/badge/REST_API-005571?style=flat-square"/>
-
-### Database & Infrastructure
-
-<img src="https://img.shields.io/badge/MySQL-4479A1?style=flat-square&logo=mysql&logoColor=white"/>
-<img src="https://img.shields.io/badge/Redis-DC382D?style=flat-square&logo=redis&logoColor=white"/>
-<img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white"/>
-<img src="https://img.shields.io/badge/Docker_Compose-2496ED?style=flat-square&logo=docker&logoColor=white"/>
-<img src="https://img.shields.io/badge/Gradle-02303A?style=flat-square&logo=gradle&logoColor=white"/>
-
-### Data Processing
-
-<img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white"/>
-<img src="https://img.shields.io/badge/Pandas-150458?style=flat-square&logo=pandas&logoColor=white"/>
-<img src="https://img.shields.io/badge/Flask-000000?style=flat-square&logo=flask&logoColor=white"/>
-<img src="https://img.shields.io/badge/APScheduler-555555?style=flat-square"/>
-
+<img src="./assets/subway.webp" width="420" alt="버스 화면에서 아래 지하철 탭을 누르자 죽전역 수인분당선 화면이 나오고 오리 방면과 보정 방면 열차가 3분 후, 2분 후처럼 표시된다. 오리 방면을 누르면 시간표가 열려 지금 시각에 가까운 열차가 강조되어 있다">
 </div>
 
-<br/>
+<br>
 
-## 📂 Project Structure
+## 도착 시간을 만드는 방법
 
-| Directory | Description |
-|:---|:---|
-| [BE](https://github.com/chae-ring/busondan_dku/tree/main/BE) | Spring Boot 기반 교통 정보 API 및 데이터 처리 |
-| [FE/app](https://github.com/chae-ring/busondan_dku/tree/main/FE/app) | React Native 기반 모바일 애플리케이션 |
-| [FE/web](https://github.com/chae-ring/busondan_dku/tree/main/FE/web) | React 기반 웹 프론트엔드 |
-| [utils](https://github.com/chae-ring/busondan_dku/tree/main/utils) | 교통 데이터 수집 및 가공 유틸리티 |
-| [dataset](https://github.com/chae-ring/busondan_dku/tree/main/dataset) | 교통 관련 데이터셋 |
+공공 API가 주는 실시간 정보만으로는 빈칸이 많아서, 서버가 직접 기록을 모으고 예측해요.
 
-<br/>
+| 대상 | 방법 |
+| --- | --- |
+| 시내버스 실시간 | 경기도 버스 도착 API를 10초마다 불러 정류장별 결과를 Redis에 캐시해요 |
+| 시내버스 예측 | 10초마다 버스 위치를 Redis에 기록하고, 새벽 3시에 그날의 기록을 정리해 요일 · 노선 · 정류장 · 회차별 도착 시각으로 MySQL에 쌓아요. 실시간 정보가 없으면 같은 요일 같은 회차의 평균 도착 시각(평균에서 5분 넘게 벗어난 기록은 제외)으로 남은 시간을 계산해요 |
+| 셔틀버스 | 요일별 정류장 시간표로 다음 두 대까지 남은 시간을 계산하고, 평일 등교 시간(8:15~10:15)에는 수시 운행 중으로 보여 줘요 |
+| 수인분당선 | 서울시 실시간 열차 위치 API로 열차가 지금 어느 역에 있는지 받고, 역 사이 소요 시간 표로 죽전역까지 남은 시간을 계산해요. 중간에 종착하는 열차는 걸러내요 |
 
+<br>
 
-## 👥 Our Team
+## 시스템 구성
 
-<div align="center">
+```mermaid
+flowchart LR
+    W["웹 (React)"] -->|REST| API["API 서버<br/>Spring Boot"]
+    A["앱 (React Native)"] -->|REST| API
+    API --> R[("Redis<br/>실시간 캐시 · 위치 기록")]
+    API --> DB[("MySQL<br/>도착 기록 · 시간표")]
+    API -->|"10초마다"| G["경기도 버스 API"]
+    API -->|"70초마다"| S["서울시 지하철 API"]
+```
 
-### Team BusOnDan
+- 화면은 5초마다 Redis에 미리 합쳐 둔 결과만 받아 가서, 사용자가 늘어도 공공 API 호출 수는 그대로예요.
+- 운행하지 않는 새벽 1시~5시에는 수집을 멈춰요.
+- 공지는 Thymeleaf로 만든 관리자 페이지에서 올리고, 새 공지가 있으면 화면에 알림 점이 떠요.
+- 초기 시간표 데이터는 Python(pandas)으로 엑셀 시간표를 정리해 MySQL에 넣었어요.
+- main 브랜치에 푸시하면 GitHub Actions가 웹을 빌드해 Cloudflare R2에 올리고, 셀프 호스티드 러너가 Oracle Cloud 서버에서 docker compose로 API 서버 · MySQL · Redis를 다시 띄워요.
 
-**더 편리한 캠퍼스 이동을 만들어갑니다.**
+<br>
 
-<br/>
+## 기술 스택
 
+| 영역 | 기술 |
+| --- | --- |
+| Web | React 19, Vite, Tailwind CSS 4 |
+| App | React Native 0.82, React Navigation |
+| Backend | Java 21, Spring Boot 3.3, Spring Data JPA, Spring JDBC, Thymeleaf |
+| Database · Cache | MySQL 8, Redis |
+| Data | Python, pandas, openpyxl |
+| Infra | Docker, docker-compose, GitHub Actions (셀프 호스티드 러너), Oracle Cloud, Cloudflare R2 |
 
-<table>
-  <tr>
-    <th align="center">Role</th>
-    <th align="center">GitHub ID / Name</th>
-  </tr>
-  <tr>
-    <td align="center">Frontend (App & Web)</td>
-    <td align="center">chae-ring</td>
-  </tr>
-  <tr>
-    <td align="center">Backend</td>
-    <td align="center">Kim-Taehyeong</td>
-  </tr>
-  <tr>
-    <td align="center">Designer</td>
-    <td align="center">Kim Ayoung</td>
-  </tr>
-</table>
+<br>
 
+## 폴더 구조
 
-</div>
-
-
-<br/>
-
----
-
-<div align="center">
-
-### 🚌 버스온단 (BusOnDan)
-
-**캠퍼스의 모든 이동을 더 스마트하게.**
-
-</div>
+| 폴더 | 내용 |
+| --- | --- |
+| [BE](./BE) | 도착 정보 수집 · 예측 API 서버 |
+| [FE/web](./FE/web) | 모바일 웹 |
+| [FE/app](./FE/app) | 모바일 앱 |
+| [utils](./utils) | 시간표 엑셀 정리, DB 적재 스크립트 |
+| [dataset](./dataset) | 노선별 시간표, 수인분당선 시간표, 역 정보 |
