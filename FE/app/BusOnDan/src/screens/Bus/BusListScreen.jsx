@@ -635,7 +635,7 @@ export default function BusListScreen({ navigation }) {
                 ]}
                 onPress={() =>
                   Linking.openURL(
-                    'https://busondan.notion.site/2a1a4cf4c61c80d097e5feec2a7a32c4?source=copy_link',
+                    'https://busondan.notion.site/2a1a4cf4c61c80fd9ac7ca4732c9fd60?source=copy_link',
                   )
                 }
               >

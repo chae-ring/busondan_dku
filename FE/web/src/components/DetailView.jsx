@@ -11,10 +11,12 @@ import {
   getBusColor,
   directionMap,
   stationMap,
+  getTodayLabel,
+  toServiceMinutes,
 } from "../utils/helpers";
 
 export default function DetailView({ station, route, onBack }) {
-  const [activeDay, setActiveDay] = useState("월");
+  const [activeDay, setActiveDay] = useState(getTodayLabel);
   const [times, setTimes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -52,6 +54,7 @@ export default function DetailView({ station, route, onBack }) {
       );
 
       if (!response.ok) {
+        setTimes([]);
         setError("준비된 시간표가 없습니다.");
         setLoading(false);
         return;
@@ -79,6 +82,7 @@ export default function DetailView({ station, route, onBack }) {
       setTimes(timetableArray.map((t) => t.predict));
     } catch (err) {
       console.error(err);
+      setTimes([]);
       setError("준비된 시간표가 없습니다");
       setData({
         stationName: station,
@@ -104,12 +108,12 @@ export default function DetailView({ station, route, onBack }) {
     if (!times || times.length === 0) return -1;
 
     const now = new Date();
-    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+    const currentMinutes = toServiceMinutes(now.getHours(), now.getMinutes());
 
     const toMinutes = (timeStr) => {
       if (!timeStr || timeStr.length < 5) return Infinity;
       const [h, m] = timeStr.split(":").map(Number);
-      return h * 60 + m;
+      return toServiceMinutes(h, m);
     };
 
     const upcoming = times

@@ -17,7 +17,11 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import tw from 'twrnc';
 import { icons } from '../../utils/icons';
-import { API_BASE } from '../../utils/helpers';
+import {
+  API_BASE,
+  getTodayLabel,
+  toServiceMinutes,
+} from '../../utils/helpers';
 
 export default function SubwayDetailScreen({ route, navigation }) {
   const { updnLine = 'up' } = route.params;
@@ -47,7 +51,7 @@ export default function SubwayDetailScreen({ route, navigation }) {
     }, [navigation]),
   );
 
-  const [activeDay, setActiveDay] = useState('월');
+  const [activeDay, setActiveDay] = useState(getTodayLabel);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [_error, setError] = useState(null);
@@ -117,12 +121,12 @@ export default function SubwayDetailScreen({ route, navigation }) {
     if (!flat.length) return null;
 
     const now = new Date();
-    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+    const currentMinutes = toServiceMinutes(now.getHours(), now.getMinutes());
 
     const toMinutes = timeStr => {
       if (!timeStr || timeStr.length < 5) return Infinity;
       const [h, m] = timeStr.split(':').map(Number);
-      return h * 60 + m;
+      return toServiceMinutes(h, m);
     };
 
     const upcoming = flat
@@ -135,9 +139,8 @@ export default function SubwayDetailScreen({ route, navigation }) {
   useEffect(() => {
     if (loading) return;
 
-    if (!allDayCacheRef.current[activeDay]) return;
-
-    setRows(allDayCacheRef.current[activeDay]);
+    didScrollRef.current = false;
+    setRows(allDayCacheRef.current[activeDay] || []);
   }, [activeDay, loading]);
 
   useLayoutEffect(() => {
@@ -266,14 +269,13 @@ export default function SubwayDetailScreen({ route, navigation }) {
               </View>
             ) : rows.length === 0 ? (
               <View style={tw`h-[200px] items-center justify-center`}>
-                <ActivityIndicator />
                 <Text
                   style={[
                     tw`text-[#828386] mt-2`,
                     { fontFamily: 'Pretendard-Medium' },
                   ]}
                 >
-                  불러오는 중...
+                  운행 정보 없음
                 </Text>
               </View>
             ) : (

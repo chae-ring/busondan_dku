@@ -33,7 +33,6 @@ export default function App() {
 
   const splashStartRef = useRef(0);
   const MIN_SPLASH_MS = 800;
-  const MAX_SPLASH_MS = 4000;
 
   const upTimetableRef = useRef(null);
 
@@ -384,7 +383,7 @@ export default function App() {
                     );
                   });
 
-                  if (isLiveEmpty) {
+                  if (isLiveEmpty && !isShuttleLiveValue(shuttle?.primaryMinutes)) {
                     const shuttleFirst = shuttle
                       ? [
                           shuttle,

@@ -13,7 +13,11 @@ export default function SplashScreen({
 
     (async () => {
       try {
-        await startFetch();
+        // 서버 응답이 없어도 시작 화면에 멈추지 않도록 최대 4초만 대기
+        await Promise.race([
+          startFetch(),
+          new Promise((resolve) => setTimeout(resolve, 4000)),
+        ]);
       } catch (e) {
         console.error(e);
       } finally {

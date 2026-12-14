@@ -5,7 +5,6 @@ export default function NoticeView({ onBack }) {
   const [notices, setNotices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [failCount, setFailCount] = useState(0);
 
   const fetchNotices = async () => {
     try {
@@ -14,12 +13,10 @@ export default function NoticeView({ onBack }) {
       const data = await res.json();
 
       setNotices(data.notifications || []);
-      setFailCount(0);
       setError(null);
     } catch (err) {
       console.error(err);
-      setFailCount((prev) => prev + 1);
-      if (failCount + 1 >= 10) setError("공지사항을 불러올 수 없습니다.");
+      setError("공지사항을 불러올 수 없습니다.");
     } finally {
       setLoading(false);
     }
@@ -45,11 +42,10 @@ export default function NoticeView({ onBack }) {
         <div className="flex items-center space-x-[20px]">
           <button
             onClick={() => {
-              const ids = notices.map((n) => String(n.id));
-              localStorage.setItem("prevNoticeIds", JSON.stringify(ids));
-
-              if (typeof window.setHasNewNotice === "function") {
-                window.setHasNewNotice(false);
+              // 목록을 불러오지 못한 경우에는 읽음 기록을 지우지 않음
+              if (notices.length > 0) {
+                const ids = notices.map((n) => String(n.id));
+                localStorage.setItem("prevNoticeIds", JSON.stringify(ids));
               }
 
               onBack();

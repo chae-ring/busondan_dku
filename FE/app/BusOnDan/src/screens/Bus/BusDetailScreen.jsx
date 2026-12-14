@@ -21,6 +21,8 @@ import {
   getBusColor,
   directionMap,
   stationMap,
+  getTodayLabel,
+  toServiceMinutes,
 } from '../../utils/helpers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -29,7 +31,7 @@ export default function BusDetailScreen({ route, navigation }) {
   const insets = useSafeAreaInsets();
   const { height } = Dimensions.get('window');
 
-  const [activeDay, setActiveDay] = useState('월');
+  const [activeDay, setActiveDay] = useState(getTodayLabel);
   const [times, setTimes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState({});
@@ -72,11 +74,11 @@ export default function BusDetailScreen({ route, navigation }) {
 
   const getClosestIndex = useCallback(times => {
     const now = new Date();
-    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+    const currentMinutes = toServiceMinutes(now.getHours(), now.getMinutes());
     const toMinutes = t => {
       if (!t || t.length < 5) return Infinity;
       const [h, m] = t.split(':').map(Number);
-      return h * 60 + m;
+      return toServiceMinutes(h, m);
     };
     const diffs = times.map((t, i) => ({
       diff: toMinutes(t) - currentMinutes,

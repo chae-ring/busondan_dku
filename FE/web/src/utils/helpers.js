@@ -1,4 +1,14 @@
-export const API_BASE = import.meta.env.VITE_API_BASE;
+export const API_BASE =
+  import.meta.env.VITE_API_BASE || "https://api.busondan.org";
+
+// 새벽 3시 전은 전날 운행으로 봅니다 (서버 기준과 동일)
+export const getTodayLabel = () => {
+  const now = new Date(Date.now() - 3 * 60 * 60 * 1000);
+  return ["휴일", "월", "화", "수", "목", "금", "토"][now.getDay()];
+};
+
+// "HH:mm" -> 분. 자정 이후 운행은 하루의 끝으로 계산합니다
+export const toServiceMinutes = (h, m) => (h < 3 ? h + 24 : h) * 60 + m;
 
 export const getBusColor = (busName) => {
   switch (busName) {

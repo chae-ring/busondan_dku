@@ -1,9 +1,13 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useLayoutEffect } from "react";
-import { API_BASE } from "../utils/helpers";
+import {
+  API_BASE,
+  getTodayLabel,
+  toServiceMinutes,
+} from "../utils/helpers";
 
 export default function SubwayTimetable({ updnLine = "up", onBack }) {
-  const [activeDay, setActiveDay] = useState("월");
+  const [activeDay, setActiveDay] = useState(getTodayLabel);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [_error, setError] = useState(null);
@@ -91,12 +95,12 @@ export default function SubwayTimetable({ updnLine = "up", onBack }) {
     if (!flat.length) return null;
 
     const now = new Date();
-    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+    const currentMinutes = toServiceMinutes(now.getHours(), now.getMinutes());
 
     const toMinutes = (timeStr) => {
       if (!timeStr || timeStr.length < 5) return Infinity;
       const [h, m] = timeStr.split(":").map(Number);
-      return h * 60 + m;
+      return toServiceMinutes(h, m);
     };
 
     const upcoming = flat

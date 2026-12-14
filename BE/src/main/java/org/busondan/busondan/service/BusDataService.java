@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -54,6 +55,9 @@ public class BusDataService {
     @Value("${ggbis.api.key}")
     private String apiKey;
 
+    // 정류장별 노선 목록 (실시간 정보를 받지 못할 때 예상 시간표를 계산하는 데 사용)
+    private volatile Map<String, Set<String>> timetableRoutes = Map.of();
+
     private static final Map<String, String> STATION_INFO = Map.of(
             "228001737", "치과병원", "228001979", "종합실험동", "228001980", "평화의광장",
             "228001028", "죽전역", "228001981", "인문관", "228001978", "정문");
@@ -74,8 +78,9 @@ public class BusDataService {
 
     @Getter
     @Setter
+    @NoArgsConstructor
     @AllArgsConstructor
-    private class BusArrivalData {
+    private static class BusArrivalData {
         String plateNo;
         LocalDateTime arrivalTime;
         String delta;
@@ -175,7 +180,7 @@ public class BusDataService {
             log.debug("⏸️ (Redis) Outside operational hours. Skipping data fetch.");
             return;
         }
-        if ("YOUR_API_KEY".equals(apiKey))
+        if (isApiKeyMissing())
             return;
         
         log.debug("🔄 (Redis) Fetching real-time bus location info...");
@@ -243,7 +248,7 @@ public class BusDataService {
             log.debug("⏸️ (Redis) Outside operational hours. Skipping data fetch.");
             return;
         }
-        if ("YOUR_API_KEY".equals(apiKey))
+        if (isApiKeyMissing())
             return;
         log.debug("🔄 (Redis) Fetching real-time bus arrival info...");
         String baseUrl = "https://apis.data.go.kr/6410000/busarrivalservice/v2/getBusArrivalListv2";
@@ -287,9 +292,14 @@ public class BusDataService {
         }
     }
 
+    private boolean isApiKeyMissing() {
+        return apiKey == null || apiKey.isBlank() || "YOUR_API_KEY".equals(apiKey);
+    }
+
     public Map<String, BusArrivalDto> getShuttleBusTimetable() {
         Map<String, BusArrivalDto> shuttleBusResult = new HashMap<>();
         LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
+        boolean isWeekday = now.getDayOfWeek().getValue() <= DayOfWeek.FRIDAY.getValue();
         if (now.getHour() >= 0 && now.getHour() < 3) {
             STATION_INFO.entrySet().forEach(entry -> {
                 String stationName = entry.getValue();
@@ -304,7 +314,7 @@ public class BusDataService {
                 }
             });
             return shuttleBusResult;
-        } else if (now.toLocalTime().isBefore(LocalTime.of(8, 15))) {
+        } else if (isWeekday && now.toLocalTime().isBefore(LocalTime.of(8, 15))) {
             Duration duration = Duration.between(now.toLocalTime(), LocalTime.of(8, 15));
             STATION_INFO.entrySet().forEach(entry -> {
                 String stationName = entry.getValue();
@@ -328,10 +338,9 @@ public class BusDataService {
             });
             return shuttleBusResult;
         }
-        if (!now.toLocalTime().isBefore(LocalTime.of(8, 15)) 
-            && !now.toLocalTime().isAfter(LocalTime.of(10, 15)) 
-            && !WEEKDAY_MAP.get(now.getDayOfWeek()).equals("토")
-            && !WEEKDAY_MAP.get(now.getDayOfWeek()).equals("휴일")) {
+        if (isWeekday
+            && !now.toLocalTime().isBefore(LocalTime.of(8, 15))
+            && !now.toLocalTime().isAfter(LocalTime.of(10, 15))) {
             STATION_INFO.entrySet().forEach(entry -> {
                 String stationName = entry.getValue();
                 if (!shuttleBusResult.containsKey(stationName)) {
@@ -348,7 +357,7 @@ public class BusDataService {
         }
         String dayofWeek = WEEKDAY_MAP.get(now.getDayOfWeek());
         List<Object[]> shuttleBuses = arrivalLogRepository.findShuttleBusLogs(dayofWeek);
-        final DateTimeFormatter DB_LOG_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.S");
+        final DateTimeFormatter DB_LOG_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss[.S]");
         Map<String, List<BusTimeTableDto>> shuttleBusTimetable = shuttleBuses.stream()
                 .map(row -> {
                     LocalDateTime dateTime = row[0] != null ? LocalDateTime.parse(row[0].toString(), DB_LOG_FORMATTER)
@@ -446,6 +455,9 @@ public class BusDataService {
                             missingRoutes.add(bus.routeName());
                         }
                     }
+                } else {
+                    // API 키가 없거나 호출이 계속 실패한 경우
+                    missingRoutes.addAll(timetableRoutes.getOrDefault(stationName, Set.of()));
                 }
             } catch (JsonProcessingException e) {
                 log.error("❌ Error parsing redis data for station {}: {}", stationId, e.getMessage());
@@ -526,6 +538,11 @@ public class BusDataService {
                             lastTime);
                 })
                 .collect(Collectors.groupingBy(BusTimeTableDto::getStationName));
+        timetableRoutes = timetableMap.entrySet().stream()
+                .collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().stream()
+                        .map(BusTimeTableDto::getRouteId)
+                        .filter(route -> !"셔틀버스".equals(route))
+                        .collect(Collectors.toCollection(TreeSet::new))));
         try {
             for (Map.Entry<String, List<BusTimeTableDto>> entry : timetableMap.entrySet()) {
                 Map<String, List<BusTimeTableDto>> routeGrouped = entry.getValue().stream()
@@ -576,7 +593,7 @@ public class BusDataService {
                     ret.put("dayofweek", dayList);
                     redisTemplate.opsForValue().set(
                             "bus_timetable_" + STATION_INFO_REVERSE.get(entry.getKey()) + "_" + routeEntry.getKey(),
-                            objectMapper.writeValueAsString(ret), 24, TimeUnit.HOURS);
+                            objectMapper.writeValueAsString(ret), 48, TimeUnit.HOURS);
                 }
             }
             log.debug("✅ Bus timetable data updated successfully.");

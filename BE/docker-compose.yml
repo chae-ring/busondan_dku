@@ -53,6 +53,7 @@ services:
     # application.properties에서 참조할 환경 변수들을 설정합니다.
     environment:
       # Docker 네트워크 내에서는 서비스 이름이 호스트명이 됩니다.
+      - TZ=Asia/Seoul
       - DB_HOST=db
       - REDIS_HOST=redis
       - DB_DATABASE=${DB_DATABASE}

@@ -76,6 +76,28 @@ public class SubwayDataService {
 
     Map<String, SubwayLogs> recentSubwayLogs = new HashMap<>();
 
+    private JsonNode fetchRealtimePositions() {
+        if (apiKey == null || apiKey.isBlank() || "YOUR_API_KEY".equals(apiKey)) {
+            log.debug("Subway API key is not set. Using timetable only.");
+            return objectMapper.createArrayNode();
+        }
+        log.debug("Fetching subway data...");
+        String encodedLine = URLEncoder.encode("수인분당선", StandardCharsets.UTF_8);
+        String url = String.format("http://swopenapi.seoul.go.kr/api/subway/%s/json/realtimePosition/1/100/%s",
+                apiKey, encodedLine);
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            headers.set("User-Agent", "Mozilla/5.0");
+            HttpEntity<String> entity = new HttpEntity<>(headers);
+            ResponseEntity<String> response = restTemplate.exchange(URI.create(url), HttpMethod.GET, entity,
+                    String.class);
+            return objectMapper.readTree(response.getBody()).path("realtimePositionList");
+        } catch (RestClientException | JsonProcessingException e) {
+            log.error("❌ Error for Subway API : {}", e.getMessage());
+            return objectMapper.createArrayNode();
+        }
+    }
+
     @Scheduled(fixedRate = 70_000)
     public void fetchSubwayData() {
         LocalDateTime systemNow = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
@@ -88,30 +110,15 @@ public class SubwayDataService {
             recentSubwayLogs.clear();
             return;
         }
-        if ("YOUR_API_KEY".equals(apiKey)) {
-            log.warn("Subway API key is not set. Please configure the api.key property.");
-            return;
-        }
-        log.debug("Fetching subway data...");
-        String Line = "수인분당선";
-        String encodedLine = URLEncoder.encode(Line, StandardCharsets.UTF_8);
-        String url = String.format("http://swopenapi.seoul.go.kr/api/subway/%s/json/realtimePosition/1/100/%s",
-                apiKey, encodedLine);
-        URI uri = URI.create(url);
-
         try {
-            HttpHeaders headers = new HttpHeaders();
-            headers.set("User-Agent", "Mozilla/5.0");
-            HttpEntity<String> entity = new HttpEntity<>(headers);
-            ResponseEntity<String> response = restTemplate.exchange(uri, HttpMethod.GET, entity, String.class);
-            JsonNode root = objectMapper.readTree(response.getBody());
-            JsonNode arrivalList = root.path("realtimePositionList");
+            // 실시간 정보를 받지 못해도 시간표 기준 정보는 계속 제공
+            JsonNode arrivalList = fetchRealtimePositions();
             // 상행 선 하행 선 각각 리스트
             List<SubwayArrivalDto.SubwayArrivalInfo> processedListUpLine = new ArrayList<>();
             List<SubwayArrivalDto.SubwayArrivalInfo> processedListDownLine = new ArrayList<>();
 
             // 요일 별 평일 / 휴일 구분
-            String todayType = (java.time.LocalDate.now().getDayOfWeek().getValue() >= 6) ? "휴일" : "평일";
+            String todayType = (now.getDayOfWeek().getValue() >= 6) ? "휴일" : "평일";
             if (arrivalList != null && arrivalList.isArray()) {
                 for (JsonNode arrival : arrivalList) {
                     log.debug("Processing arrival data: {}", arrival.toString());
@@ -350,7 +357,7 @@ public class SubwayDataService {
             String redisValue = objectMapper.writeValueAsString(result);
             redisTemplate.opsForValue().set("subway_data", redisValue, Duration.ofSeconds(500));
             log.debug("✅ (Redis) Updated Subway Data for 죽전");
-        } catch (RestClientException | JsonProcessingException e) {
+        } catch (JsonProcessingException e) {
             log.error("❌ (Redis) Error for Subway : {}", e.getMessage());
         }
     }
@@ -393,7 +400,7 @@ public class SubwayDataService {
                     subwayData.get("down").setArrivalInfoList(new ArrayList<>(downList.subList(0, 3)));
                 }
                 String combinedJson = objectMapper.writeValueAsString(subwayData);
-                redisTemplate.opsForValue().set("current_subway_data", combinedJson);
+                redisTemplate.opsForValue().set("current_subway_data", combinedJson, Duration.ofSeconds(500));
             } catch (JsonProcessingException e) {
                 log.error("Error parsing subway data from Redis: {}", e.getMessage());
             }
